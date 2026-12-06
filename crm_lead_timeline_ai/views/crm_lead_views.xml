@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_timeline_ai" model="ir.ui.view">
+        <field name="name">crm.lead.form.timeline.ai</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_ai_approve" type="object" class="btn-primary"
+                        string="Approve AI" icon="fa-check"
+                        invisible="x_ai_status != 'pending'"/>
+                <button name="action_ai_reject" type="object"
+                        string="Reject AI" icon="fa-times"
+                        invisible="x_ai_status != 'pending'"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="x_ai_status != 'pending'">
+                    <strong>AI agent suggests moving to:</strong>
+                    <field name="x_ai_next_stage_id" readonly="1" class="mx-1"/>
+                    (confidence <field name="x_ai_confidence" readonly="1" widget="percentage"/>)
+                    <div><field name="x_ai_reason" readonly="1"/></div>
+                </div>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Timeline &amp; KPI" name="timeline">
+                    <group>
+                        <group string="Milestones">
+                            <field name="x_date_qualified"/>
+                            <field name="x_date_integration_start"/>
+                            <field name="x_date_go_live"/>
+                        </group>
+                        <group string="KPI">
+                            <field name="x_cycle_start"/>
+                            <field name="x_cycle_start_basis"/>
+                            <field name="x_cycle_days"/>
+                            <field name="x_kpi_days"/>
+                            <field name="x_kpi_deviation"/>
+                            <field name="x_kpi_status"/>
+                            <field name="x_stage_moves"/>
+                            <field name="x_regressions"/>
+                        </group>
+                        <group string="Cost (AC)">
+                            <field name="company_currency" invisible="1"/>
+                            <field name="x_onboarding_hours"/>
+                            <field name="x_direct_cost"/>
+                            <field name="x_acquisition_cost"/>
+                        </group>
+                    </group>
+                    <field name="x_stage_log_ids" readonly="1">
+                        <tree decoration-danger="over_target">
+                            <field name="from_stage_id"/>
+                            <field name="stage_id"/>
+                            <field name="date_in"/>
+                            <field name="date_out"/>
+                            <field name="duration_days"/>
+                            <field name="source"/>
+                            <field name="moved_by_id"/>
+                            <field name="approved_by_id"/>
+                            <field name="is_regression"/>
+                            <field name="over_target" column_invisible="1"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="AI agent" name="ai_agent">
+                    <group>
+                        <group>
+                            <field name="x_ai_status"/>
+                            <field name="x_ai_next_stage_id"/>
+                            <field name="x_ai_confidence" widget="percentage"/>
+                            <field name="x_ai_suggested_at"/>
+                        </group>
+                        <group>
+                            <field name="x_ai_decided_by"/>
+                            <field name="x_ai_decided_at"/>
+                            <field name="x_ai_wait_hours"/>
+                        </group>
+                    </group>
+                    <field name="x_ai_reason" placeholder="Reasoning written by the AI agent"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_search_timeline_ai" model="ir.ui.view">
+        <field name="name">crm.lead.search.timeline.ai</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="ai_pending" string="Waiting for AI approval"
+                        domain="[('x_ai_status', '=', 'pending')]"/>
+                <filter name="kpi_overdue" string="Over 45-day KPI"
+                        domain="[('x_kpi_status', 'in', ('overdue', 'missed'))]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

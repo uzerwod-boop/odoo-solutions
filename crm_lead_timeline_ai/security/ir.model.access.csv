@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stage_log_user,crm.lead.stage.log user,model_crm_lead_stage_log,sales_team.group_sale_salesman,1,0,0,0
+access_stage_log_manager,crm.lead.stage.log manager,model_crm_lead_stage_log,sales_team.group_sale_manager,1,1,1,1

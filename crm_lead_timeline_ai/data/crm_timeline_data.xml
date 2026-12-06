@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_kpi_days" model="ir.config_parameter">
+            <field name="key">crm_lead_timeline_ai.kpi_days</field>
+            <field name="value">45</field>
+        </record>
+        <record id="param_hourly_rate" model="ir.config_parameter">
+            <field name="key">crm_lead_timeline_ai.hourly_rate</field>
+            <field name="value">0</field>
+        </record>
+
+        <record id="mail_activity_type_ai_review" model="mail.activity.type">
+            <field name="name">Review AI recommendation</field>
+            <field name="summary">Approve or reject the AI agent's stage move</field>
+            <field name="res_model">crm.lead</field>
+            <field name="icon">fa-magic</field>
+            <field name="delay_count">1</field>
+            <field name="delay_unit">days</field>
+        </record>
+
+        <!-- remove numbercall on odoo 18 -->
+        <record id="ir_cron_timeline_refresh" model="ir.cron">
+            <field name="name">CRM timeline: refresh cycle ages</field>
+            <field name="model_id" ref="crm.model_crm_lead"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_refresh_timeline()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+
+    <record id="action_server_ai_approve" model="ir.actions.server">
+        <field name="name">Approve AI recommendations</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list,kanban,form</field>
+        <field name="state">code</field>
+        <field name="code">records.filtered(lambda l: l.x_ai_status == 'pending').action_ai_approve()</field>
+    </record>
+    <record id="action_server_backfill" model="ir.actions.server">
+        <field name="name">Restore stage history from chatter</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('sales_team.group_sale_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_backfill_stage_logs()</field>
+    </record>
+</odoo>

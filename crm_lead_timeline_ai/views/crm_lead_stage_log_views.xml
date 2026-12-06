@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_stage_log_tree" model="ir.ui.view">
+        <field name="name">crm.lead.stage.log.tree</field>
+        <field name="model">crm.lead.stage.log</field>
+        <field name="arch" type="xml">
+            <tree create="0" decoration-danger="over_target" decoration-muted="not is_open">
+                <field name="lead_id"/>
+                <field name="from_stage_id"/>
+                <field name="stage_id"/>
+                <field name="date_in"/>
+                <field name="date_out"/>
+                <field name="duration_days" avg="Average"/>
+                <field name="over_target" column_invisible="1"/>
+                <field name="is_open" column_invisible="1"/>
+                <field name="source"/>
+                <field name="moved_by_id"/>
+                <field name="approved_by_id" optional="hide"/>
+                <field name="is_regression" optional="show"/>
+                <field name="lead_user_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="crm_lead_stage_log_pivot" model="ir.ui.view">
+        <field name="name">crm.lead.stage.log.pivot</field>
+        <field name="model">crm.lead.stage.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Days per stage">
+                <field name="stage_id" type="row"/>
+                <field name="duration_days" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="crm_lead_stage_log_graph" model="ir.ui.view">
+        <field name="name">crm.lead.stage.log.graph</field>
+        <field name="model">crm.lead.stage.log</field>
+        <field name="arch" type="xml">
+            <graph string="Average days per stage (bottlenecks)" type="bar">
+                <field name="stage_id"/>
+                <field name="duration_days" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="crm_lead_stage_log_search" model="ir.ui.view">
+        <field name="name">crm.lead.stage.log.search</field>
+        <field name="model">crm.lead.stage.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lead_id"/>
+                <field name="stage_id"/>
+                <filter name="open" string="Current stage" domain="[('is_open', '=', True)]"/>
+                <filter name="over" string="Over stage target" domain="[('over_target', '=', True)]"/>
+                <filter name="back" string="Moved back" domain="[('is_regression', '=', True)]"/>
+                <filter name="ai" string="Approved AI moves" domain="[('source', '=', 'ai_approved')]"/>
+                <separator/>
+                <filter name="date_in" string="Entered" date="date_in"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="by_lead" string="Lead" context="{'group_by': 'lead_id'}"/>
+                    <filter name="by_user" string="Salesperson" context="{'group_by': 'lead_user_id'}"/>
+                    <filter name="by_week" string="Week" context="{'group_by': 'date_in:week'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_crm_lead_stage_log" model="ir.actions.act_window">
+        <field name="name">Stage history (event log)</field>
+        <field name="res_model">crm.lead.stage.log</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="context">{'search_default_by_stage': 1}</field>
+    </record>
+
+    <record id="crm_lead_kpi_tree" model="ir.ui.view">
+        <field name="name">crm.lead.kpi.tree</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree create="0" decoration-danger="x_kpi_status in ('missed', 'overdue')"
+                  decoration-success="x_kpi_status == 'met'">
+                <field name="name"/>
+                <field name="partner_id" optional="show"/>
+                <field name="stage_id"/>
+                <field name="x_cycle_start"/>
+                <field name="x_cycle_start_basis" optional="hide"/>
+                <field name="x_date_go_live"/>
+                <field name="x_cycle_days" avg="Average"/>
+                <field name="x_kpi_deviation" avg="Average"/>
+                <field name="x_kpi_status"/>
+                <field name="x_stage_moves" optional="hide"/>
+                <field name="x_regressions" optional="show"/>
+                <field name="company_currency" column_invisible="1"/>
+                <field name="x_acquisition_cost" sum="Total"/>
+                <field name="user_id" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="crm_lead_kpi_pivot" model="ir.ui.view">
+        <field name="name">crm.lead.kpi.pivot</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <pivot string="Onboarding KPI">
+                <field name="x_kpi_status" type="row"/>
+                <field name="x_cycle_days" type="measure"/>
+                <field name="x_acquisition_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_crm_lead_kpi" model="ir.actions.act_window">
+        <field name="name">Onboarding KPI (45 days)</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('crm_lead_kpi_tree')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('crm_lead_kpi_pivot')})]"/>
+    </record>
+
+    <menuitem id="menu_crm_lead_kpi" name="Onboarding KPI"
+              parent="crm.crm_menu_report" action="action_crm_lead_kpi" sequence="50"/>
+    <menuitem id="menu_crm_lead_stage_log" name="Stage history"
+              parent="crm.crm_menu_report" action="action_crm_lead_stage_log" sequence="51"/>
+</odoo>
